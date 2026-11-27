@@ -1,0 +1,445 @@
+#!/usr/bin/python3 -I
+"""ReTweaks root helper. Run only through pkexec (polkit action org.cyberdeck.retweaks.helper).
+
+It does a fixed list of actions; every argument is checked against an allowlist or a strict pattern.
+It never runs a shell and never takes a path or a command from the caller.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SYSCTL_FILE = Path("/etc/sysctl.d/98-retweaks.conf")
+GOV_FILE = Path("/etc/tmpfiles.d/retweaks-governor.conf")
+APPS_FILE = Path("/usr/share/retweaks/apps.json")
+
+# sysctl keys ReTweaks may change, with the values it may set them to (None = any integer).
+SYSCTL = {
+    "vm.max_map_count": None,
+    "kernel.nmi_watchdog": ("0", "1"),
+    "kernel.split_lock_mitigate": ("0", "1"),
+    "vm.dirty_background_ratio": None,
+    "vm.dirty_ratio": None,
+    "net.ipv4.tcp_congestion_control": ("bbr", "cubic", "reno"),
+    "net.core.default_qdisc": ("fq", "fq_codel", "pfifo_fast"),
+    "net.ipv4.tcp_fastopen": ("0", "1", "2", "3"),
+    "vm.vfs_cache_pressure": None,
+    "kernel.sched_autogroup_enabled": ("0", "1"),
+}
+# systemd units ReTweaks may disable / enable.
+UNITS = {"bluetooth.service", "cups.service", "cups-browsed.service", "avahi-daemon.service",
+         "avahi-daemon.socket", "ModemManager.service", "man-db.timer", "apt-daily.timer",
+         "apt-daily-upgrade.timer", "fwupd-refresh.timer", "motd-news.timer", "apport.service",
+         "whoopsie.service", "kerneloops.service", "unattended-upgrades.service", "e2scrub_all.timer",
+         "fstrim.timer", "smartmontools.service", "speech-dispatcher.service", "cron.service",
+         "anacron.timer", "systemd-timesyncd.service"}
+# drop-in files ReTweaks may write or remove (id -> (path, content)).
+FILES = {
+    "journal-cap": ("/etc/systemd/journald.conf.d/98-retweaks.conf", "[Journal]\nSystemMaxUse=200M\n"),
+    "motd-news-off": ("/etc/default/motd-news", None),           # handled specially (ENABLED=0/1)
+    "coredump-off": ("/etc/systemd/coredump.conf.d/98-retweaks.conf", "[Coredump]\nStorage=none\nProcessSizeMax=0\n"),
+}
+PKG_RE = re.compile(r"^[a-z0-9][a-z0-9.+-]{1,60}$")
+
+
+def out(msg):
+    print(msg)
+
+
+def fail(msg, code=1):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def run(cmd, timeout=900, env=None):
+    e = dict(os.environ, DEBIAN_FRONTEND="noninteractive", LC_ALL="C")
+    if env:
+        e.update(env)
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=e)
+    return p.returncode, p.stdout, p.stderr
+
+
+def check(cmd, ok_msg, timeout=900):
+    rc, so, se = run(cmd, timeout)
+    if rc != 0:
+        fail((se.strip() or so.strip() or f"{cmd[0]} failed")[-1500:])
+    out(ok_msg if not so.strip() else ok_msg + "\n" + so.strip()[-3000:])
+
+
+# ---------------------------------------------------------------- sysctl
+def _sysctl_lines():
+    try:
+        return SYSCTL_FILE.read_text().splitlines()
+    except FileNotFoundError:
+        return []
+
+
+def _check_sysctl(key, value):
+    if key not in SYSCTL:
+        fail(f"Not an allowed setting: {key}")
+    allowed = SYSCTL[key]
+    if allowed is None and not re.fullmatch(r"\d{1,10}", value):
+        fail("Value must be a number.")
+    if allowed is not None and value not in allowed:
+        fail(f"Not an allowed value for {key}.")
+
+
+def _proc(key):
+    return Path("/proc/sys") / key.replace(".", "/")
+
+
+def sysctl_set(key, value):
+    _check_sysctl(key, value)
+    if not _proc(key).exists():
+        fail(f"{key} doesn't exist on this kernel.")
+    if key == "net.ipv4.tcp_congestion_control" and value == "bbr":
+        run(["modprobe", "tcp_bbr"])
+        Path("/etc/modules-load.d").mkdir(exist_ok=True)
+        Path("/etc/modules-load.d/retweaks-bbr.conf").write_text("tcp_bbr\n")
+    lines = [l for l in _sysctl_lines() if not l.split("=")[0].strip() == key]
+    if not lines:
+        lines = ["# Written by ReTweaks. Remove a line (or use Undo in ReTweaks) to go back to the default."]
+    lines.append(f"{key} = {value}")
+    SYSCTL_FILE.write_text("\n".join(lines) + "\n")
+    _proc(key).write_text(value + "\n")
+    out(f"{key} = {_proc(key).read_text().strip()}")
+
+
+def sysctl_unset(key, original=None):
+    if key not in SYSCTL:
+        fail(f"Not an allowed setting: {key}")
+    lines = [l for l in _sysctl_lines() if not l.split("=")[0].strip() == key]
+    if len(lines) <= 1 and (not lines or lines[0].startswith("#")):
+        SYSCTL_FILE.unlink(missing_ok=True)
+    else:
+        SYSCTL_FILE.write_text("\n".join(lines) + "\n")
+    if key == "net.ipv4.tcp_congestion_control":
+        Path("/etc/modules-load.d/retweaks-bbr.conf").unlink(missing_ok=True)
+    if original is not None:
+        _check_sysctl(key, original)
+        _proc(key).write_text(original + "\n")
+    out(f"{key} = {_proc(key).read_text().strip()}")
+
+
+# ---------------------------------------------------------------- units
+def unit(action, name):
+    if name not in UNITS:
+        fail(f"Not an allowed unit: {name}")
+    rc, so, _ = run(["systemctl", "cat", name])
+    if rc != 0:
+        fail(f"{name} isn't installed.")
+    if action == "disable":
+        check(["systemctl", "disable", "--now", name], f"{name} disabled and stopped.")
+    elif action == "enable":
+        check(["systemctl", "enable", "--now", name], f"{name} enabled and started.")
+    else:
+        fail("Unknown unit action.")
+
+
+# ---------------------------------------------------------------- CPU governor
+def governor(gov, persist):
+    cpus = sorted(Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_governor"))
+    if not cpus:
+        fail("This machine has no CPU frequency control (cpufreq), so the governor can't be changed.")
+    avail = Path(cpus[0].parent / "scaling_available_governors").read_text().split()
+    if gov not in avail:
+        fail(f"Governor '{gov}' isn't available here (available: {', '.join(avail)}).")
+    for c in cpus:
+        c.write_text(gov)
+    if persist == "persist":
+        GOV_FILE.write_text("# Written by ReTweaks: CPU governor at boot.\n"
+                            f"w /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor - - - - {gov}\n")
+    elif persist == "clear":
+        GOV_FILE.unlink(missing_ok=True)
+    out(f"CPU governor: {cpus[0].read_text().strip()}")
+
+
+# ---------------------------------------------------------------- drop-in files
+def file_flag(fid, state):
+    if fid not in FILES or state not in ("on", "off"):
+        fail("Unknown file setting.")
+    path, content = FILES[fid]
+    p = Path(path)
+    if fid == "motd-news-off":
+        if not p.exists():
+            fail("motd-news isn't installed.")
+        txt = p.read_text()
+        want = "0" if state == "on" else "1"
+        txt = re.sub(r"(?m)^ENABLED=\d", f"ENABLED={want}", txt)
+        p.write_text(txt)
+        out(f"motd-news ENABLED={want}")
+        return
+    if state == "on":
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content)
+    else:
+        p.unlink(missing_ok=True)
+    if fid == "journal-cap":
+        run(["systemctl", "restart", "systemd-journald"])
+    out(f"{path} {'written' if state == 'on' else 'removed'}.")
+
+
+# ---------------------------------------------------------------- packages
+def family():
+    """'arch' or 'debian' (decided by the package manager that exists)."""
+    if Path("/usr/bin/pacman").exists():
+        return "arch"
+    if Path("/usr/bin/apt-get").exists():
+        return "debian"
+    fail("Unsupported Linux: ReTweaks manages packages with apt (Debian/Ubuntu) or pacman (Arch).")
+
+
+def _names(v):
+    if isinstance(v, dict):
+        return v.get(family(), [])
+    return v or []
+
+
+def allowed_packages():
+    try:
+        data = json.loads(APPS_FILE.read_text())
+    except (OSError, ValueError):
+        fail("The app list is missing.")
+    pk = set()
+    for a in data.get("apps", []):
+        pk.update(_names(a.get("packages")))
+    pk.update(_names(data.get("extra_allowed")))
+    return pk
+
+
+def _check_pkgs(pkgs):
+    allowed = allowed_packages()
+    for p in pkgs:
+        if not PKG_RE.match(p) or p not in allowed:
+            fail(f"Not an allowed package: {p}")
+
+
+def pkg_install(pkgs):
+    _check_pkgs(pkgs)
+    if family() == "arch":
+        # --needed: never reinstall; no -Sy on its own (partial upgrades break Arch systems)
+        rc, so, se = run(["pacman", "-S", "--needed", "--noconfirm", *pkgs], timeout=3600)
+        if rc != 0 and ("404" in se or "failed retrieving" in se or "could not be found" in se.lower()):
+            fail("The package lists are out of date. Install updates first (Health and recovery > Install updates), "
+                 "then try again.")
+    else:
+        rc, so, se = run(["apt-get", "install", "-y", "--no-install-recommends", *pkgs], timeout=3600)
+        if rc != 0 and ("Unable to locate" in se or "has no installation candidate" in se or "404" in se):
+            run(["apt-get", "update"], timeout=900)
+            rc, so, se = run(["apt-get", "install", "-y", "--no-install-recommends", *pkgs], timeout=3600)
+    if rc != 0:
+        fail((se.strip() or so.strip())[-1500:])
+    out(f"Installed: {' '.join(pkgs)}")
+
+
+def pkg_remove(pkgs):
+    _check_pkgs(pkgs)
+    if family() == "arch":
+        check(["pacman", "-R", "--noconfirm", *pkgs], f"Removed: {' '.join(pkgs)}", timeout=1800)
+    else:
+        check(["apt-get", "remove", "-y", *pkgs], f"Removed: {' '.join(pkgs)}", timeout=1800)
+
+
+def _du(path):
+    rc, so, _ = run(["du", "-sb", path])
+    return int(so.split()[0]) if rc == 0 and so else 0
+
+
+def pkg_clean():
+    cache = "/var/cache/pacman/pkg" if family() == "arch" else "/var/cache/apt/archives"
+    before = _du(cache)
+    if family() == "arch":
+        run(["pacman", "-Sc", "--noconfirm"])          # keeps the installed versions, drops the rest
+    else:
+        run(["apt-get", "clean"])
+    out(f"Package cache cleaned: {(before - _du(cache)) / 1048576:.1f} MB freed.")
+
+
+def pkg_autoremove():
+    if family() == "arch":
+        rc, so, _ = run(["pacman", "-Qdtq"])
+        orphans = so.split()
+        if not orphans:
+            out("No unused packages.")
+            return
+        check(["pacman", "-Rns", "--noconfirm", *orphans], f"Removed {len(orphans)} unused package(s): "
+              + " ".join(orphans[:30]), timeout=1800)
+    else:
+        check(["apt-get", "-y", "autoremove", "--purge"], "Unused packages removed.", timeout=1800)
+
+
+def pkg_repair():
+    if family() == "arch":
+        rc, so, se = run(["pacman", "-Dk"])
+        if rc != 0:
+            fail("The package database has problems:\n" + (se or so).strip()[-1500:])
+        out("Package database checked: no problems.")
+        return
+    rc1, so1, se1 = run(["dpkg", "--configure", "-a"])
+    rc2, so2, se2 = run(["apt-get", "-y", "-f", "install"], timeout=1800)
+    if rc1 or rc2:
+        fail((se1 + se2).strip()[-1500:])
+    out("Package database checked and repaired.")
+
+
+def pkg_verify():
+    if family() == "arch":
+        rc, so, se = run(["pacman", "-Qkk"], timeout=3600)
+        changed = [l for l in (so + se).splitlines() if l.startswith("warning:") and "backup file" not in l]
+    else:
+        rc, so, se = run(["dpkg", "--verify"], timeout=1800)
+        changed = [l for l in so.splitlines() if l.strip() and " c " not in l]
+    out(f"{len(changed)} changed package file(s) (config files are skipped).\n" + "\n".join(changed[:200]))
+
+
+def pkg_upgrade():
+    if family() == "arch":
+        check(["pacman", "-Syu", "--noconfirm"], "Updates installed.", timeout=7200)
+    else:
+        run(["apt-get", "update"])
+        check(["apt-get", "-y", "upgrade"], "Updates installed.", timeout=7200)
+
+
+
+# ---------------------------------------------------------------- virtual mouse for the auto clicker
+# Wayland compositors don't accept simulated input from apps, so on Wayland the auto clicker clicks through a
+# kernel virtual mouse (uinput). This process creates the device, then clicks ONLY when ReTweaks writes a line
+# to stdin ("c" = click, "d" = double click) and removes the device when stdin closes (ReTweaks stops, quits or
+# crashes). It can't move the pointer, type, or do anything else.
+BUTTONS = {"left": 0x110, "right": 0x111, "middle": 0x112}
+
+
+def uinput_click(button):
+    import fcntl
+    import struct
+    import time
+    if button not in BUTTONS:
+        fail("Unknown mouse button.")
+    btn = BUTTONS[button]
+    try:
+        fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
+    except OSError as e:
+        fail(f"Can't open /dev/uinput ({e.strerror}). The uinput kernel module is needed.")
+    UI_SET_EVBIT, UI_SET_KEYBIT, UI_SET_RELBIT = 0x40045564, 0x40045565, 0x40045566
+    UI_DEV_SETUP, UI_DEV_CREATE, UI_DEV_DESTROY = 0x405C5503, 0x5501, 0x5502
+    EV_SYN, EV_KEY, EV_REL = 0, 1, 2
+    fcntl.ioctl(fd, UI_SET_EVBIT, EV_KEY)
+    fcntl.ioctl(fd, UI_SET_EVBIT, EV_REL)       # REL_X/REL_Y make libinput treat it as a mouse
+    for code in BUTTONS.values():
+        fcntl.ioctl(fd, UI_SET_KEYBIT, code)
+    fcntl.ioctl(fd, UI_SET_RELBIT, 0)
+    fcntl.ioctl(fd, UI_SET_RELBIT, 1)
+    setup = struct.pack("HHHH80sI", 0x06, 0x1234, 0x5678, 1, b"ReTweaks auto clicker", 0)
+    fcntl.ioctl(fd, UI_DEV_SETUP, setup)
+    fcntl.ioctl(fd, UI_DEV_CREATE)
+
+    def ev(t, c, v):
+        os.write(fd, struct.pack("llHHi", 0, 0, t, c, v))
+
+    def click():
+        ev(EV_KEY, btn, 1)
+        ev(EV_SYN, 0, 0)
+        ev(EV_KEY, btn, 0)
+        ev(EV_SYN, 0, 0)
+    time.sleep(0.4)                              # let the compositor pick up the new device
+    print("ready", flush=True)
+    n = 0
+    try:
+        for line in sys.stdin:
+            cmd = line.strip()
+            if cmd == "c":
+                click()
+            elif cmd == "d":
+                click()
+                time.sleep(0.03)
+                click()
+            elif cmd == "q":
+                break
+            else:
+                continue
+            n += 1
+    finally:
+        fcntl.ioctl(fd, UI_DEV_DESTROY)
+        os.close(fd)
+    out(f"{n} click command(s).")
+
+# ---------------------------------------------------------------- process priority
+def renice(pid, nice):
+    if not re.fullmatch(r"\d{1,7}", pid) or not re.fullmatch(r"-?\d{1,2}", nice):
+        fail("Bad process id or priority.")
+    n = int(nice)
+    if not -10 <= n <= 19:
+        fail("Priority must be between -10 and 19.")
+    st = Path(f"/proc/{pid}/status")
+    if not st.exists():
+        fail("That program isn't running any more.")
+    uid = next((l.split()[1] for l in st.read_text().splitlines() if l.startswith("Uid:")), "0")
+    if uid == "0":
+        fail("ReTweaks doesn't change the priority of system (root) processes.")
+    os.setpriority(os.PRIO_PROCESS, int(pid), n)
+    out(f"Process {pid} priority set to {n}.")
+
+
+# ---------------------------------------------------------------- main
+# Older action names from ReTweaks 1.0 (Ubuntu only) still work.
+ALIASES = {"apt-clean": "pkg-clean", "apt-autoremove": "pkg-autoremove", "dpkg-verify": "pkg-verify",
+           "apt-upgrade": "pkg-upgrade", "apt-install": "pkg-install", "apt-remove": "pkg-remove"}
+
+
+def main(argv):
+    if os.geteuid() != 0:
+        fail("The ReTweaks helper must run as root (through pkexec).")
+    if not argv:
+        fail("No action.")
+    a, args = ALIASES.get(argv[0], argv[0]), argv[1:]
+    if a == "sysctl-set" and len(args) == 2:
+        sysctl_set(*args)
+    elif a == "sysctl-unset" and len(args) in (1, 2):
+        sysctl_unset(*args)
+    elif a in ("unit-disable", "unit-enable") and len(args) == 1:
+        unit(a.split("-")[1], args[0])
+    elif a == "governor" and len(args) == 2 and args[1] in ("persist", "runtime", "clear"):
+        governor(*args)
+    elif a == "file" and len(args) == 2:
+        file_flag(*args)
+    elif a == "flush-dns":
+        check(["resolvectl", "flush-caches"], "DNS cache flushed.")
+    elif a == "pkg-clean":
+        pkg_clean()
+    elif a == "pkg-autoremove":
+        pkg_autoremove()
+    elif a == "journal-vacuum":
+        check(["journalctl", "--vacuum-size=100M"], "System log trimmed to 100 MB.")
+    elif a == "fstrim":
+        check(["fstrim", "-av"], "TRIM finished.")
+    elif a == "pkg-repair":
+        pkg_repair()
+    elif a == "pkg-verify":
+        pkg_verify()
+    elif a == "pkg-upgrade":
+        pkg_upgrade()
+    elif a == "pkg-install" and args:
+        pkg_install(args)
+    elif a == "pkg-remove" and args:
+        pkg_remove(args)
+    elif a == "drivers-install":
+        if family() != "debian":
+            fail("Automatic driver install uses ubuntu-drivers (Ubuntu only).")
+        check(["ubuntu-drivers", "install"], "Recommended drivers installed. Restart to use them.", timeout=7200)
+    elif a == "renice" and len(args) == 2:
+        renice(*args)
+    elif a == "uinput-click" and len(args) == 1:
+        uinput_click(args[0])
+    else:
+        fail(f"Unknown action: {a}")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except subprocess.TimeoutExpired:
+        fail("The action took too long and was stopped.")
+    except OSError as e:
+        fail(str(e))

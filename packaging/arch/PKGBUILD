@@ -1,0 +1,26 @@
+# Maintainer: w1zr (https://github.com/w1zr)
+# Build ReTweaks for Linux from this repository:
+#   git clone https://github.com/w1zr/ReTweaks-Linux && cd ReTweaks-Linux/packaging/arch && makepkg -si
+pkgname=retweaks
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="ReTweaks: monitor, tune and tidy up your PC (tweaks with exact undo, games, crosshair, local AI)"
+arch=(any)
+url="https://github.com/w1zr/ReTweaks-Linux"
+license=(GPL-3.0-only)
+depends=(python python-gobject gtk3 python-cairo python-psutil python-pillow python-cryptography
+         python-xlib libpulse iputils pciutils mesa-utils glib2 polkit gtk-layer-shell)
+optdepends=('networkmanager: DNS settings per connection'
+            'pacman-contrib: update check without touching the package database (checkupdates)'
+            'xorg-xrandr: display modes on X11 desktops'
+            'xorg-xwayland: X11 apps and games on Wayland (hotkeys inside them)'
+            'grim: colour picker on Wayland'
+            'mangohud: FPS overlay and FPS test (ReTweaks can install it)'
+            'tesseract: image to text (ReTweaks can install it)'
+            'ollama: local AI assistant (ReTweaks can install it)'
+            'webkit2gtk-4.1: render benchmark in its own window (ReTweaks can install it)')
+
+package() {
+    # the repository root is two folders up from this PKGBUILD
+    sh "$startdir/../../install.sh" "$pkgdir"
+}

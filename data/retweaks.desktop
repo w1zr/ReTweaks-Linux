@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ReTweaks
+GenericName=PC Optimizer
+Comment=Monitor, tune and tidy up this PC
+Exec=retweaks
+Icon=retweaks
+Terminal=false
+Categories=System;Settings;Monitor;
+Keywords=optimize;tweaks;performance;fps;cleanup;hardware;crosshair;
+StartupNotify=true
+StartupWMClass=retweaks

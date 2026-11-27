@@ -1,0 +1,4 @@
+#!/bin/sh
+# ReTweaks launcher
+export PYTHONPATH=/usr/lib/retweaks${PYTHONPATH:+:$PYTHONPATH}
+exec /usr/bin/python3 -m retweaks "$@"

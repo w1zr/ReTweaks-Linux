@@ -1,0 +1,13 @@
+# Packages ReTweaks needs (Ubuntu archive only). Installed by build/chroot-setup.sh.
+python3-gi                     # GTK bindings
+gir1.2-gtk-3.0
+python3-gi-cairo               # graphs, crosshair overlay
+python3-psutil                 # live CPU/RAM/disk/network readings
+python3-pil                    # crosshair drawing, image tools, wallpapers
+python3-xlib                   # global hotkeys (F9 crosshair, F6/F8 auto clicker) and XTest clicks
+python3-cryptography           # encrypted file transfers (AES-256-GCM)
+pulseaudio-utils               # pactl: audio mixer and volume lock (talks to PipeWire)
+iputils-ping                   # ping test
+pciutils                       # lspci: GPU names, drivers page
+mesa-utils                     # glxinfo: GPU renderer and OpenGL version
+libglib2.0-bin                 # gdbus: disk SMART health from UDisks2

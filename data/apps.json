@@ -1,0 +1,1157 @@
+{
+ "format": "retweaks-linux-apps",
+ "version": 2,
+ "note": "Every package is a real package in the official repositories: Ubuntu 24.04 (main/universe/multiverse) and Arch Linux (core/extra/multilib), checked 2026-11-20. Snap transitional packages are left out. The root helper only installs packages listed here (plus extra_allowed) for the running distribution.",
+ "extra_allowed": {
+  "debian": [
+   "mangohud",
+   "mesa-utils",
+   "glmark2-x11",
+   "ubuntu-drivers-common",
+   "tesseract-ocr",
+   "tesseract-ocr-eng",
+   "gir1.2-webkit2-4.1",
+   "vulkan-tools"
+  ],
+  "arch": [
+   "mangohud",
+   "mesa-utils",
+   "glmark2",
+   "tesseract",
+   "tesseract-data-eng",
+   "ollama",
+   "pacman-contrib",
+   "webkit2gtk-4.1",
+   "vulkan-tools"
+  ]
+ },
+ "apps": [
+  {
+   "key": "falkon",
+   "name": "Falkon",
+   "category": "Browsers",
+   "packages": {
+    "debian": [
+     "falkon"
+    ],
+    "arch": [
+     "falkon"
+    ]
+   },
+   "run": "falkon",
+   "desc": "Light Qt web browser (Firefox is already installed)."
+  },
+  {
+   "key": "epiphany",
+   "name": "GNOME Web",
+   "category": "Browsers",
+   "packages": {
+    "debian": [
+     "epiphany-browser"
+    ],
+    "arch": [
+     "epiphany"
+    ]
+   },
+   "run": "epiphany-browser",
+   "desc": "Simple WebKit browser."
+  },
+  {
+   "key": "hexchat",
+   "name": "HexChat",
+   "category": "Communication",
+   "packages": {
+    "debian": [
+     "hexchat"
+    ],
+    "arch": []
+   },
+   "run": "hexchat",
+   "desc": "IRC chat client."
+  },
+  {
+   "key": "pidgin",
+   "name": "Pidgin",
+   "category": "Communication",
+   "packages": {
+    "debian": [
+     "pidgin"
+    ],
+    "arch": []
+   },
+   "run": "pidgin",
+   "desc": "Multi-network instant messenger."
+  },
+  {
+   "key": "mumble",
+   "name": "Mumble",
+   "category": "Communication",
+   "packages": {
+    "debian": [
+     "mumble"
+    ],
+    "arch": [
+     "mumble"
+    ]
+   },
+   "run": "mumble",
+   "desc": "Low-latency voice chat for gaming."
+  },
+  {
+   "key": "remmina",
+   "name": "Remmina",
+   "category": "Communication",
+   "packages": {
+    "debian": [
+     "remmina"
+    ],
+    "arch": [
+     "remmina"
+    ]
+   },
+   "run": "remmina",
+   "desc": "Remote desktop client (RDP, VNC, SSH)."
+  },
+  {
+   "key": "obs",
+   "name": "OBS Studio",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "obs-studio"
+    ],
+    "arch": [
+     "obs-studio"
+    ]
+   },
+   "run": "obs",
+   "desc": "Record and stream video."
+  },
+  {
+   "key": "audacity",
+   "name": "Audacity",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "audacity"
+    ],
+    "arch": [
+     "audacity"
+    ]
+   },
+   "run": "audacity",
+   "desc": "Audio editor."
+  },
+  {
+   "key": "handbrake",
+   "name": "HandBrake",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "handbrake"
+    ],
+    "arch": [
+     "handbrake"
+    ]
+   },
+   "run": "ghb",
+   "desc": "Video converter."
+  },
+  {
+   "key": "gimp",
+   "name": "GIMP",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "gimp"
+    ],
+    "arch": [
+     "gimp"
+    ]
+   },
+   "run": "gimp",
+   "desc": "Photo and image editor."
+  },
+  {
+   "key": "inkscape",
+   "name": "Inkscape",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "inkscape"
+    ],
+    "arch": [
+     "inkscape"
+    ]
+   },
+   "run": "inkscape",
+   "desc": "Vector graphics."
+  },
+  {
+   "key": "krita",
+   "name": "Krita",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "krita"
+    ],
+    "arch": [
+     "krita"
+    ]
+   },
+   "run": "krita",
+   "desc": "Digital painting."
+  },
+  {
+   "key": "blender",
+   "name": "Blender",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "blender"
+    ],
+    "arch": [
+     "blender"
+    ]
+   },
+   "run": "blender",
+   "desc": "3D modelling and rendering."
+  },
+  {
+   "key": "kdenlive",
+   "name": "Kdenlive",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "kdenlive"
+    ],
+    "arch": [
+     "kdenlive"
+    ]
+   },
+   "run": "kdenlive",
+   "desc": "Video editor."
+  },
+  {
+   "key": "shotcut",
+   "name": "Shotcut",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "shotcut"
+    ],
+    "arch": [
+     "shotcut"
+    ]
+   },
+   "run": "shotcut",
+   "desc": "Video editor."
+  },
+  {
+   "key": "flameshot",
+   "name": "Flameshot",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "flameshot"
+    ],
+    "arch": [
+     "flameshot"
+    ]
+   },
+   "run": "flameshot gui",
+   "desc": "Screenshots with annotation."
+  },
+  {
+   "key": "darktable",
+   "name": "darktable",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "darktable"
+    ],
+    "arch": [
+     "darktable"
+    ]
+   },
+   "run": "darktable",
+   "desc": "Raw photo workflow."
+  },
+  {
+   "key": "lmms",
+   "name": "LMMS",
+   "category": "Creative",
+   "packages": {
+    "debian": [
+     "lmms"
+    ],
+    "arch": [
+     "lmms"
+    ]
+   },
+   "run": "lmms",
+   "desc": "Music production."
+  },
+  {
+   "key": "ffmpeg",
+   "name": "FFmpeg",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "ffmpeg"
+    ],
+    "arch": [
+     "ffmpeg"
+    ]
+   },
+   "run": "",
+   "desc": "Command-line audio/video tools."
+  },
+  {
+   "key": "git",
+   "name": "Git",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "git"
+    ],
+    "arch": [
+     "git"
+    ]
+   },
+   "run": "",
+   "desc": "Version control."
+  },
+  {
+   "key": "geany",
+   "name": "Geany",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "geany"
+    ],
+    "arch": [
+     "geany"
+    ]
+   },
+   "run": "geany",
+   "desc": "Light code editor / IDE."
+  },
+  {
+   "key": "vim",
+   "name": "Vim",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "vim"
+    ],
+    "arch": [
+     "vim"
+    ]
+   },
+   "run": "",
+   "desc": "Terminal text editor."
+  },
+  {
+   "key": "python",
+   "name": "Python pip",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "python3-pip",
+     "python3-venv"
+    ],
+    "arch": [
+     "python-pip"
+    ]
+   },
+   "run": "",
+   "desc": "Python package tools."
+  },
+  {
+   "key": "node",
+   "name": "Node.js",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "nodejs",
+     "npm"
+    ],
+    "arch": [
+     "nodejs",
+     "npm"
+    ]
+   },
+   "run": "",
+   "desc": "JavaScript runtime and npm."
+  },
+  {
+   "key": "podman",
+   "name": "Podman",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "podman"
+    ],
+    "arch": [
+     "podman"
+    ]
+   },
+   "run": "",
+   "desc": "Containers without a background daemon."
+  },
+  {
+   "key": "putty",
+   "name": "PuTTY",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "putty"
+    ],
+    "arch": [
+     "putty"
+    ]
+   },
+   "run": "putty",
+   "desc": "SSH/Telnet client."
+  },
+  {
+   "key": "filezilla",
+   "name": "FileZilla",
+   "category": "Development",
+   "packages": {
+    "debian": [
+     "filezilla"
+    ],
+    "arch": [
+     "filezilla"
+    ]
+   },
+   "run": "filezilla",
+   "desc": "FTP/SFTP client."
+  },
+  {
+   "key": "7zip",
+   "name": "7-Zip",
+   "category": "Files & backup",
+   "packages": {
+    "debian": [
+     "7zip"
+    ],
+    "arch": [
+     "7zip"
+    ]
+   },
+   "run": "",
+   "desc": "7z archives (command line; the archive manager uses it)."
+  },
+  {
+   "key": "syncthing",
+   "name": "Syncthing",
+   "category": "Files & backup",
+   "packages": {
+    "debian": [
+     "syncthing"
+    ],
+    "arch": [
+     "syncthing"
+    ]
+   },
+   "run": "",
+   "desc": "Sync folders between your devices."
+  },
+  {
+   "key": "qbittorrent",
+   "name": "qBittorrent",
+   "category": "Files & backup",
+   "packages": {
+    "debian": [
+     "qbittorrent"
+    ],
+    "arch": [
+     "qbittorrent"
+    ]
+   },
+   "run": "qbittorrent",
+   "desc": "Torrent client."
+  },
+  {
+   "key": "dejadup",
+   "name": "Déjà Dup",
+   "category": "Files & backup",
+   "packages": {
+    "debian": [
+     "deja-dup"
+    ],
+    "arch": [
+     "deja-dup"
+    ]
+   },
+   "run": "deja-dup",
+   "desc": "Simple backups of your files."
+  },
+  {
+   "key": "timeshift",
+   "name": "Timeshift",
+   "category": "Files & backup",
+   "packages": {
+    "debian": [
+     "timeshift"
+    ],
+    "arch": [
+     "timeshift"
+    ]
+   },
+   "run": "timeshift-launcher",
+   "desc": "System snapshots (closest thing to restore points)."
+  },
+  {
+   "key": "steam",
+   "name": "Steam",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "steam-installer"
+    ],
+    "arch": [
+     "steam"
+    ]
+   },
+   "run": "steam",
+   "desc": "Ubuntu's Steam package; downloads Valve's Steam client on first start."
+  },
+  {
+   "key": "lutris",
+   "name": "Lutris",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "lutris"
+    ],
+    "arch": [
+     "lutris"
+    ]
+   },
+   "run": "lutris",
+   "desc": "Game launcher for many stores."
+  },
+  {
+   "key": "wine",
+   "name": "Wine",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "wine",
+     "wine64"
+    ],
+    "arch": [
+     "wine"
+    ]
+   },
+   "run": "",
+   "desc": "Run Windows programs."
+  },
+  {
+   "key": "gamemode",
+   "name": "GameMode",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "gamemode"
+    ],
+    "arch": [
+     "gamemode"
+    ]
+   },
+   "run": "",
+   "desc": "Feral's on-demand game optimiser (gamemoderun %command%)."
+  },
+  {
+   "key": "mangohud",
+   "name": "MangoHud",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "mangohud"
+    ],
+    "arch": [
+     "mangohud"
+    ]
+   },
+   "run": "",
+   "desc": "In-game FPS overlay (see the Benchmark page)."
+  },
+  {
+   "key": "retroarch",
+   "name": "RetroArch",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "retroarch"
+    ],
+    "arch": [
+     "retroarch"
+    ]
+   },
+   "run": "retroarch",
+   "desc": "Emulator frontend."
+  },
+  {
+   "key": "minetest",
+   "name": "Minetest / Luanti",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "minetest"
+    ],
+    "arch": [
+     "luanti"
+    ]
+   },
+   "run": "minetest",
+   "desc": "Open-source block sandbox game."
+  },
+  {
+   "key": "supertuxkart",
+   "name": "SuperTuxKart",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "supertuxkart"
+    ],
+    "arch": [
+     "supertuxkart"
+    ]
+   },
+   "run": "supertuxkart",
+   "desc": "Kart racer."
+  },
+  {
+   "key": "0ad",
+   "name": "0 A.D.",
+   "category": "Gaming",
+   "packages": {
+    "debian": [
+     "0ad"
+    ],
+    "arch": [
+     "0ad"
+    ]
+   },
+   "run": "0ad",
+   "desc": "Real-time strategy."
+  },
+  {
+   "key": "hardinfo",
+   "name": "HardInfo",
+   "category": "Hardware",
+   "packages": {
+    "debian": [
+     "hardinfo"
+    ],
+    "arch": [
+     "hardinfo2"
+    ]
+   },
+   "run": "hardinfo",
+   "desc": "System information and benchmarks."
+  },
+  {
+   "key": "gparted",
+   "name": "GParted",
+   "category": "Hardware",
+   "packages": {
+    "debian": [
+     "gparted"
+    ],
+    "arch": [
+     "gparted"
+    ]
+   },
+   "run": "gparted",
+   "desc": "Partition editor (careful)."
+  },
+  {
+   "key": "disks",
+   "name": "GNOME Disks",
+   "category": "Hardware",
+   "packages": {
+    "debian": [
+     "gnome-disk-utility"
+    ],
+    "arch": [
+     "gnome-disk-utility"
+    ]
+   },
+   "run": "gnome-disks",
+   "desc": "Drives, SMART health, disk images."
+  },
+  {
+   "key": "btop",
+   "name": "btop",
+   "category": "Hardware",
+   "packages": {
+    "debian": [
+     "btop"
+    ],
+    "arch": [
+     "btop"
+    ]
+   },
+   "run": "",
+   "desc": "Terminal resource monitor."
+  },
+  {
+   "key": "htop",
+   "name": "htop",
+   "category": "Hardware",
+   "packages": {
+    "debian": [
+     "htop"
+    ],
+    "arch": [
+     "htop"
+    ]
+   },
+   "run": "",
+   "desc": "Terminal process viewer."
+  },
+  {
+   "key": "neofetch",
+   "name": "Neofetch / Fastfetch",
+   "category": "Hardware",
+   "packages": {
+    "debian": [
+     "neofetch"
+    ],
+    "arch": [
+     "fastfetch"
+    ]
+   },
+   "run": "",
+   "desc": "System summary in the terminal."
+  },
+  {
+   "key": "vlc",
+   "name": "VLC",
+   "category": "Media",
+   "packages": {
+    "debian": [
+     "vlc"
+    ],
+    "arch": [
+     "vlc"
+    ]
+   },
+   "run": "vlc",
+   "desc": "Plays almost any video or audio."
+  },
+  {
+   "key": "mpv",
+   "name": "mpv",
+   "category": "Media",
+   "packages": {
+    "debian": [
+     "mpv"
+    ],
+    "arch": [
+     "mpv"
+    ]
+   },
+   "run": "",
+   "desc": "Minimal, fast video player."
+  },
+  {
+   "key": "rhythmbox",
+   "name": "Rhythmbox",
+   "category": "Media",
+   "packages": {
+    "debian": [
+     "rhythmbox"
+    ],
+    "arch": [
+     "rhythmbox"
+    ]
+   },
+   "run": "rhythmbox",
+   "desc": "Music library and player."
+  },
+  {
+   "key": "audacious",
+   "name": "Audacious",
+   "category": "Media",
+   "packages": {
+    "debian": [
+     "audacious"
+    ],
+    "arch": [
+     "audacious"
+    ]
+   },
+   "run": "audacious",
+   "desc": "Light music player."
+  },
+  {
+   "key": "strawberry",
+   "name": "Strawberry",
+   "category": "Media",
+   "packages": {
+    "debian": [
+     "strawberry"
+    ],
+    "arch": [
+     "strawberry"
+    ]
+   },
+   "run": "strawberry",
+   "desc": "Music collection player."
+  },
+  {
+   "key": "libreoffice",
+   "name": "LibreOffice",
+   "category": "Productivity",
+   "packages": {
+    "debian": [
+     "libreoffice-writer",
+     "libreoffice-calc",
+     "libreoffice-impress",
+     "libreoffice-gtk3"
+    ],
+    "arch": [
+     "libreoffice-fresh"
+    ]
+   },
+   "run": "libreoffice",
+   "desc": "Documents, spreadsheets, slides."
+  },
+  {
+   "key": "calibre",
+   "name": "calibre",
+   "category": "Productivity",
+   "packages": {
+    "debian": [
+     "calibre"
+    ],
+    "arch": [
+     "calibre"
+    ]
+   },
+   "run": "calibre",
+   "desc": "E-book library."
+  },
+  {
+   "key": "atril",
+   "name": "Atril",
+   "category": "Productivity",
+   "packages": {
+    "debian": [
+     "atril"
+    ],
+    "arch": [
+     "atril"
+    ]
+   },
+   "run": "atril",
+   "desc": "PDF viewer."
+  },
+  {
+   "key": "anki",
+   "name": "Anki",
+   "category": "Productivity",
+   "packages": {
+    "debian": [
+     "anki"
+    ],
+    "arch": [
+     "anki"
+    ]
+   },
+   "run": "anki",
+   "desc": "Flashcards."
+  },
+  {
+   "key": "xournalpp",
+   "name": "Xournal++",
+   "category": "Productivity",
+   "packages": {
+    "debian": [
+     "xournalpp"
+    ],
+    "arch": [
+     "xournalpp"
+    ]
+   },
+   "run": "xournalpp",
+   "desc": "Handwritten notes and PDF annotation."
+  },
+  {
+   "key": "simplescan",
+   "name": "Document Scanner",
+   "category": "Productivity",
+   "packages": {
+    "debian": [
+     "simple-scan"
+    ],
+    "arch": [
+     "simple-scan"
+    ]
+   },
+   "run": "simple-scan",
+   "desc": "Scan documents."
+  },
+  {
+   "key": "keepassxc",
+   "name": "KeePassXC",
+   "category": "Security & privacy",
+   "packages": {
+    "debian": [
+     "keepassxc"
+    ],
+    "arch": [
+     "keepassxc"
+    ]
+   },
+   "run": "keepassxc",
+   "desc": "Offline password manager."
+  },
+  {
+   "key": "wireguard",
+   "name": "WireGuard tools",
+   "category": "Security & privacy",
+   "packages": {
+    "debian": [
+     "wireguard-tools"
+    ],
+    "arch": [
+     "wireguard-tools"
+    ]
+   },
+   "run": "",
+   "desc": "VPN tunnels (import configs in Network settings)."
+  },
+  {
+   "key": "openvpn",
+   "name": "OpenVPN",
+   "category": "Security & privacy",
+   "packages": {
+    "debian": [
+     "openvpn",
+     "network-manager-openvpn-gnome"
+    ],
+    "arch": [
+     "openvpn",
+     "networkmanager-openvpn"
+    ]
+   },
+   "run": "",
+   "desc": "OpenVPN support for the network applet."
+  },
+  {
+   "key": "gufw",
+   "name": "Firewall (gufw)",
+   "category": "Security & privacy",
+   "packages": {
+    "debian": [
+     "gufw"
+    ],
+    "arch": [
+     "gufw"
+    ]
+   },
+   "run": "gufw",
+   "desc": "Simple firewall settings."
+  },
+  {
+   "key": "clamtk",
+   "name": "ClamTk",
+   "category": "Security & privacy",
+   "packages": {
+    "debian": [
+     "clamtk"
+    ],
+    "arch": [
+     "clamtk"
+    ]
+   },
+   "run": "clamtk",
+   "desc": "Virus scanner (ClamAV)."
+  },
+  {
+   "key": "synaptic",
+   "name": "Synaptic",
+   "category": "System tools",
+   "packages": {
+    "debian": [
+     "synaptic"
+    ],
+    "arch": [
+     "synaptic"
+    ]
+   },
+   "run": "synaptic-pkexec",
+   "desc": "Full package manager."
+  },
+  {
+   "key": "gdebi",
+   "name": "GDebi",
+   "category": "System tools",
+   "packages": {
+    "debian": [
+     "gdebi"
+    ],
+    "arch": [
+     "gdebi"
+    ]
+   },
+   "run": "",
+   "desc": "Install .deb files by double-click."
+  },
+  {
+   "key": "baobab",
+   "name": "Disk Usage Analyzer",
+   "category": "System tools",
+   "packages": {
+    "debian": [
+     "baobab"
+    ],
+    "arch": [
+     "baobab"
+    ]
+   },
+   "run": "baobab",
+   "desc": "See what fills your disk."
+  },
+  {
+   "key": "virtmanager",
+   "name": "Virtual Machine Manager",
+   "category": "System tools",
+   "packages": {
+    "debian": [
+     "virt-manager"
+    ],
+    "arch": [
+     "virt-manager"
+    ]
+   },
+   "run": "virt-manager",
+   "desc": "KVM virtual machines."
+  },
+  {
+   "key": "boxes",
+   "name": "GNOME Boxes",
+   "category": "System tools",
+   "packages": {
+    "debian": [
+     "gnome-boxes"
+    ],
+    "arch": [
+     "gnome-boxes"
+    ]
+   },
+   "run": "gnome-boxes",
+   "desc": "Simple virtual machines."
+  },
+  {
+   "key": "discord",
+   "name": "Discord",
+   "category": "Communication",
+   "packages": {
+    "debian": [],
+    "arch": [
+     "discord"
+    ]
+   },
+   "run": "discord",
+   "desc": "Voice and text chat (Arch's official package)."
+  },
+  {
+   "key": "openrgb",
+   "name": "OpenRGB",
+   "category": "Hardware",
+   "packages": {
+    "debian": [],
+    "arch": [
+     "openrgb"
+    ]
+   },
+   "run": "openrgb",
+   "desc": "Control RGB lighting on fans, RAM, keyboards and more."
+  },
+  {
+   "key": "ollama",
+   "name": "Ollama",
+   "category": "Development",
+   "packages": {
+    "debian": [],
+    "arch": [
+     "ollama"
+    ]
+   },
+   "run": "",
+   "desc": "Runs AI models on this PC (used by the AI assistant)."
+  }
+ ],
+ "bundles": {
+  "Everyday": [
+   "vlc",
+   "libreoffice",
+   "atril",
+   "keepassxc",
+   "7zip"
+  ],
+  "Gaming": [
+   "steam",
+   "lutris",
+   "gamemode",
+   "mangohud",
+   "mumble",
+   "discord"
+  ],
+  "Creator": [
+   "obs",
+   "audacity",
+   "gimp",
+   "kdenlive",
+   "flameshot"
+  ],
+  "Developer": [
+   "git",
+   "geany",
+   "python",
+   "node",
+   "podman",
+   "filezilla"
+  ],
+  "New PC essentials": [
+   "vlc",
+   "libreoffice",
+   "keepassxc",
+   "7zip",
+   "timeshift",
+   "disks",
+   "gufw"
+  ],
+  "Creative tools": [
+   "krita",
+   "inkscape",
+   "blender",
+   "darktable",
+   "lmms"
+  ],
+  "Full setup": [
+   "vlc",
+   "libreoffice",
+   "atril",
+   "keepassxc",
+   "7zip",
+   "steam",
+   "gamemode",
+   "mangohud",
+   "obs",
+   "gimp",
+   "git",
+   "timeshift",
+   "disks"
+  ]
+ }
+}

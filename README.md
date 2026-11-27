@@ -1,0 +1,77 @@
+# ReTweaks for Linux
+
+A PC optimizer for Linux: live readings, tweaks with exact undo, game tools, a crosshair overlay, an auto
+clicker, cleanup, App Starter, and a local AI assistant. It's the Linux version of
+[ReTweaks for Windows](https://github.com/w1zr/ReTweaks), with its own code for Linux.
+
+> **Tested mainly on Arch Linux** (Hyprland on Wayland, and the XFCE session) as part of
+> [CyberDeck OS](https://github.com/w1zr/CyberDeck-OS). Version 1.0 was also tested on Ubuntu 24.04 + XFCE.
+> Other distributions and desktops may work but aren't tested yet. Package actions support pacman (Arch) and apt
+> (Debian/Ubuntu) only.
+
+**License:** GPL-3.0-only.
+
+## Install
+
+**Arch Linux:** download `retweaks-*.pkg.tar.zst` from [Releases](https://github.com/w1zr/ReTweaks-Linux/releases),
+check it against `SHA256SUMS`, then:
+
+```sh
+sudo pacman -U retweaks-*-any.pkg.tar.zst
+```
+
+Or build it yourself:
+
+```sh
+git clone https://github.com/w1zr/ReTweaks-Linux
+cd ReTweaks-Linux/packaging/arch
+makepkg -si
+```
+
+**Debian / Ubuntu (not tested for this version):** install the dependencies in `packages.list` with apt, then run
+`sudo sh install.sh`.
+
+Start it from your app menu ("ReTweaks") or with `retweaks`.
+
+## What it does
+
+| Area | Features |
+|---|---|
+| Monitor | Dashboard (live CPU threads, rings for CPU/RAM/GPU/disk, network, disk activity), hardware report with export, temperatures and fans, display modes (stretched resolution on X11), Health Check with fixes, CPU and WebGL benchmarks, MangoHud FPS overlay and FPS test, snapshots and a sensor CSV log |
+| Optimize | 31 Linux tweaks with exact undo and 9 presets, game settings advice and safe config-file editing (Minecraft, Proton games), program priority rules and Game Mode, crosshair overlay (F9), auto clicker and mouse tests, DNS per connection with speed and ping tests, driver advice |
+| Tools | Local AI assistant, storage cleanup and disk usage, encrypted file transfers, wallpaper, App Starter (apps from your distribution's official repositories), startup apps, run and system reports, daily tools (OCR, image converter, images to PDF, text tools, SHA-256, colour picker), audio mixer with volume lock |
+
+## Privacy and safety
+
+- **The AI runs on your PC.** The assistant uses [Ollama](https://ollama.com) on 127.0.0.1. Your questions and your
+  PC's facts (hardware, load, applied tweaks; see "View context") never leave the computer. Only the model download
+  you choose uses the internet. The AI gives advice only; it can't change anything.
+- **System changes ask for your password.** They go through a small root helper (`pkexec`) that accepts a fixed
+  list of actions. Every change records the original value so Undo can restore it.
+- **File transfers** are encrypted (AES-256-GCM) on your PC before upload to a temporary host
+  (litterbox.catbox.moe). Some networks block file-sharing sites; the app says so when that happens.
+- **No background service** is installed. Anything that runs "while open" (rules, volume lock, Ollama) stops when
+  ReTweaks closes.
+
+## Wayland notes
+
+On Hyprland:
+- The crosshair is a layer-shell overlay.
+- Hotkeys are added as Hyprland key bindings.
+- The auto clicker uses a kernel virtual mouse (uinput), so it needs your password once per start.
+
+Two things need X11: stretched resolution, and the XFCE-only tweaks.
+
+See `PORTING.md` for every feature and its Linux equivalent, and `TEST-RESULTS.md` for what has been tested where.
+
+## Development
+
+Run from a checkout with `PYTHONPATH=. python3 -m retweaks`. The command line has `retweaks --list`,
+`retweaks --preset KEY [--undo]`, `retweaks --undo-all` and `retweaks --page NAME`.
+
+Tests live in `tests/`:
+- `smoke_pages.py` opens every page.
+- `vm_check.py` does real actions and undoes them.
+- `gui_drive.py` drives the window.
+
+They're meant for a test machine or VM.
