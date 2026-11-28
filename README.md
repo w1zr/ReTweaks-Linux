@@ -20,9 +20,10 @@ check it against `SHA256SUMS`, then:
 sudo pacman -U retweaks-*-any.pkg.tar.zst
 ```
 
-Or build it yourself:
+Or build it yourself (needs `git` and `base-devel`):
 
 ```sh
+sudo pacman -S --needed git base-devel
 git clone https://github.com/w1zr/ReTweaks-Linux
 cd ReTweaks-Linux/packaging/arch
 makepkg -si
