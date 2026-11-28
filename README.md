@@ -29,6 +29,25 @@ cd ReTweaks-Linux/packaging/arch
 makepkg -si
 ```
 
+**No git?** Use `curl` (part of every Arch install). Download the ready package, check it and install it:
+
+```sh
+cd ~/Downloads
+curl -LO https://github.com/w1zr/ReTweaks-Linux/releases/download/v1.1.0/retweaks-1.1.0-1-any.pkg.tar.zst
+curl -LO https://github.com/w1zr/ReTweaks-Linux/releases/download/v1.1.0/SHA256SUMS
+sha256sum -c SHA256SUMS
+sudo pacman -U retweaks-1.1.0-1-any.pkg.tar.zst
+```
+
+Or build it from the source archive without git (needs `base-devel`):
+
+```sh
+sudo pacman -S --needed base-devel
+curl -L https://github.com/w1zr/ReTweaks-Linux/archive/refs/heads/main.tar.gz | tar xz
+cd ReTweaks-Linux-main/packaging/arch
+makepkg -si
+```
+
 **Debian / Ubuntu (not tested for this version):** install the dependencies in `packages.list` with apt, then run
 `sudo sh install.sh`.
 
