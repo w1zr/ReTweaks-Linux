@@ -33,10 +33,10 @@ makepkg -si
 
 ```sh
 cd ~/Downloads
-curl -LO https://github.com/w1zr/ReTweaks-Linux/releases/download/v1.1.0/retweaks-1.1.0-1-any.pkg.tar.zst
-curl -LO https://github.com/w1zr/ReTweaks-Linux/releases/download/v1.1.0/SHA256SUMS
+curl -LO https://github.com/w1zr/ReTweaks-Linux/releases/download/v1.2.0/retweaks-1.2.0-1-any.pkg.tar.zst
+curl -LO https://github.com/w1zr/ReTweaks-Linux/releases/download/v1.2.0/SHA256SUMS
 sha256sum -c SHA256SUMS
-sudo pacman -U retweaks-1.1.0-1-any.pkg.tar.zst
+sudo pacman -U retweaks-1.2.0-1-any.pkg.tar.zst
 ```
 
 Or build it from the source archive without git (needs `base-devel`):

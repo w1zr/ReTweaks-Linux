@@ -2,7 +2,7 @@
 # Build ReTweaks for Linux from this repository:
 #   git clone https://github.com/w1zr/ReTweaks-Linux && cd ReTweaks-Linux/packaging/arch && makepkg -si
 pkgname=retweaks
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc="ReTweaks: monitor, tune and tidy up your PC (tweaks with exact undo, games, crosshair, local AI)"
 arch=(any)
