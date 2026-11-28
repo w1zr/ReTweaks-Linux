@@ -53,6 +53,8 @@ v1.1.0 release on GitHub.
 | Install (root helper `self-update 1.1.0`) | Downloaded from GitHub, sha256 `00aad451...` matched SHA256SUMS, pacman went from 1.0.9-1 to 1.1.0-1, temporary folder removed |
 | Refusals | Bad version argument refused; a version that isn't the newest release refused; a download with one byte changed refused with "Checksum mismatch", and nothing was installed |
 
+| Published v1.2.0 | From the 1.0.9 test build: the check found 1.2.0; `self-update 1.2.0` installed it (sha256 `8777cee7...` matched the release); after that the check says "ReTweaks 1.2.0 is the newest version" |
+
 Not tested: the password prompt itself (pkexec; the helper was run as root directly, as in the other helper tests),
 and the update on Debian/Ubuntu (it only links to the releases page there).
 
