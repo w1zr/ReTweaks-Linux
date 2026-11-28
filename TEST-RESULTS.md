@@ -41,6 +41,21 @@ The shared VM froze in its graphics driver, so the follow-up tests ran in "Cyber
 | Render benchmark | Runs in ReTweaks' own window with WebKitGTK (installed on request from Arch's repository); score 2,452 came back. WebKit's DMA-BUF renderer is turned off on virtual GPUs and NVIDIA, where it breaks the Wayland connection |
 | GUI steps | 20/21 on the first run; the clicker (a test-positioning bug, fixed) passed on rerun |
 
+### GitHub updater (2026-11-28)
+
+Tested in "CyberDeck OS ReTweaks Test" with a test build of the updater marked as version 1.0.9, against the real
+v1.1.0 release on GitHub.
+
+| Check | Result |
+|---|---|
+| Settings > Updates > Check now | "ReTweaks 1.1.0 is available (you have 1.0.9)"; Install button turned on; release notes shown |
+| Check when ReTweaks starts | Toast "ReTweaks 1.1.0 is available ... Open Settings > Updates"; with the setting off, no check is due |
+| Install (root helper `self-update 1.1.0`) | Downloaded from GitHub, sha256 `00aad451...` matched SHA256SUMS, pacman went from 1.0.9-1 to 1.1.0-1, temporary folder removed |
+| Refusals | Bad version argument refused; a version that isn't the newest release refused; a download with one byte changed refused with "Checksum mismatch", and nothing was installed |
+
+Not tested: the password prompt itself (pkexec; the helper was run as root directly, as in the other helper tests),
+and the update on Debian/Ubuntu (it only links to the releases page there).
+
 **Not verified on Arch, and why:**
 - **File Transfers:** from this network, litterbox.catbox.moe returns a 403/412 block page, and other file hosts fail
   the TLS handshake (`SEC_E_INVALID_TOKEN`). A week earlier the same upload worked. Something on this network is

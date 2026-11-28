@@ -245,6 +245,7 @@ class App(Gtk.Application):
                 bgpages.append("audio")
             for pid in bgpages:
                 GLib.idle_add(lambda p=pid: (self.win.pages[p].ensure_built(), False)[1])
+            GLib.timeout_add_seconds(8, self._auto_update_check)
             if not s.get("welcome_done"):
                 from .pages.help import welcome_tour
                 GLib.idle_add(lambda: (welcome_tour(self.win), False)[1])
@@ -253,6 +254,30 @@ class App(Gtk.Application):
                 self.win.show_page(self.start_page)
             self.win.present()
         self.start_page = None
+
+
+    def _auto_update_check(self):
+        """Once a day (Settings > Updates can turn it off): ask GitHub for a newer release and say so in a toast."""
+        from .core import distro, updater
+        if not updater.due():
+            return False
+
+        def work():
+            try:
+                return updater.check()
+            except Exception:                      # offline is normal; Settings > Check now shows the error
+                return None
+
+        def done(r):
+            if r and r[0] and self.win:
+                self.win.toast(f"{r[1]} Open Settings > Updates to install it.")
+                page = self.win.pages["settings"]
+                page.ensure_built()
+                page.release = r[0]
+                page.upd_info.set_text(page._last_check_text() + "\n" + r[1])
+                page.upd_install_btn.set_sensitive(bool(r[0]["package"]) and distro.family() == "arch")
+        ui.bg(work, done)
+        return False
 
 
 def main(argv=None):

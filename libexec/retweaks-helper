@@ -382,6 +382,74 @@ def renice(pid, nice):
     out(f"Process {pid} priority set to {n}.")
 
 
+# ---------------------------------------------------------------- self-update (Arch)
+UPDATE_API = "https://api.github.com/repos/w1zr/ReTweaks-Linux/releases/latest"
+UPDATE_DL = "https://github.com/w1zr/ReTweaks-Linux/releases/download/"
+UPDATE_DIR = Path("/var/cache/retweaks/update")
+
+
+def _fetch(url, limit):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "ReTweaks-helper"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        fail(f"Download from {url} is larger than expected; stopped.")
+    return data
+
+
+def self_update(version):
+    """Installs the newest GitHub release of ReTweaks. The caller only names the version it showed the user;
+    the helper looks up the release itself, downloads the package from the project's release page, checks it
+    against the release's SHA256SUMS and that it is the 'retweaks' package, then installs it with pacman."""
+    import hashlib
+    import shutil
+    if family() != "arch":
+        fail("Automatic install of updates is for Arch Linux. Download the new version from "
+             "https://github.com/w1zr/ReTweaks-Linux/releases")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        fail("Bad version.")
+    rel = json.loads(_fetch(UPDATE_API, 1 << 20))
+    if rel.get("tag_name") != "v" + version:
+        fail(f"The newest release is {rel.get('tag_name')}, not v{version}. Check for updates again.")
+    pkg_re = re.compile(rf"retweaks-{re.escape(version)}-\d+-any\.pkg\.tar\.zst")
+    assets = {a.get("name"): a.get("browser_download_url", "") for a in rel.get("assets") or []}
+    names = [n for n in assets if n and pkg_re.fullmatch(n)]
+    if len(names) != 1 or "SHA256SUMS" not in assets:
+        fail("This release has no Arch package with SHA256SUMS; install it by hand from the releases page.")
+    name = names[0]
+    for n in (name, "SHA256SUMS"):
+        if assets[n] != f"{UPDATE_DL}v{version}/{n}":
+            fail(f"Unexpected download address for {n}.")
+    sums = {}
+    for line in _fetch(assets["SHA256SUMS"], 64 << 10).decode("utf-8", "replace").splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            sums[parts[1].lstrip("*")] = parts[0].lower()
+    if name not in sums:
+        fail(f"SHA256SUMS doesn't list {name}.")
+    data = _fetch(assets[name], 64 << 20)
+    got = hashlib.sha256(data).hexdigest()
+    if got != sums[name]:
+        fail(f"Checksum mismatch for {name}: the download is damaged or was changed. Nothing was installed.")
+    shutil.rmtree(UPDATE_DIR, ignore_errors=True)
+    UPDATE_DIR.mkdir(parents=True, mode=0o700)
+    os.chmod(UPDATE_DIR, 0o700)
+    f = UPDATE_DIR / name
+    try:
+        f.write_bytes(data)
+        rc, so, se = run(["pacman", "-Qip", str(f)], 60)
+        info = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in so.splitlines() if ":" in l)}
+        if rc != 0 or info.get("Name") != "retweaks" or info.get("Version", "").split("-")[0] != version:
+            fail("The downloaded file isn't the retweaks package. Nothing was installed.")
+        rc, so, se = run(["pacman", "-U", "--noconfirm", "--needed", str(f)], 900)
+        if rc != 0:
+            fail((se.strip() or so.strip())[-1500:])
+    finally:
+        shutil.rmtree(UPDATE_DIR, ignore_errors=True)
+    out(f"ReTweaks {version} installed (sha256 {got[:16]}... matches the release). Restart ReTweaks to use it.")
+
+
 # ---------------------------------------------------------------- main
 # Older action names from ReTweaks 1.0 (Ubuntu only) still work.
 ALIASES = {"apt-clean": "pkg-clean", "apt-autoremove": "pkg-autoremove", "dpkg-verify": "pkg-verify",
@@ -430,6 +498,8 @@ def main(argv):
         check(["ubuntu-drivers", "install"], "Recommended drivers installed. Restart to use them.", timeout=7200)
     elif a == "renice" and len(args) == 2:
         renice(*args)
+    elif a == "self-update" and len(args) == 1:
+        self_update(args[0])
     elif a == "uinput-click" and len(args) == 1:
         uinput_click(args[0])
     else:

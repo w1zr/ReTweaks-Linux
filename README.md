@@ -53,6 +53,22 @@ makepkg -si
 
 Start it from your app menu ("ReTweaks") or with `retweaks`.
 
+### Updates
+
+ReTweaks checks this repository's [Releases](https://github.com/w1zr/ReTweaks-Linux/releases) once a day when it
+starts and shows a message when a newer version is out. You can turn this off, or check by hand, in
+**Settings > Updates**. The check only reads public release data from api.github.com; nothing about your PC is sent.
+
+On Arch, **Install update** asks for your password and then the root helper:
+1. looks up the newest release itself,
+2. downloads the package from this repository's release page,
+3. checks it against the release's `SHA256SUMS` and that it is the `retweaks` package,
+4. installs it with `pacman -U`.
+
+A damaged or changed download is refused and nothing is installed. The checksum comes from the same release, so it
+protects against broken or altered downloads, not against someone who controls this GitHub repository. On other
+distributions, the app links to the releases page instead.
+
 ## What it does
 
 | Area | Features |

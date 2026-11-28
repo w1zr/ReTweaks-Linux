@@ -63,6 +63,7 @@ class Settings:
         "program_rules": [],
         "game_mode_auto": False,
         "start_page": "dashboard",
+        "update_auto_check": True,
     }
 
     def __init__(self, path=None):

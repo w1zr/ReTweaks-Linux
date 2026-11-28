@@ -1,9 +1,11 @@
+import time
 from pathlib import Path
 
 from gi.repository import Gtk
 
 from .. import theme, ui
-from ..util import BRAND, VERSION, config_dir, log_activity, settings
+from ..core import distro, updater
+from ..util import BRAND, VERSION, config_dir, log_activity, root, settings
 
 AUTOSTART = Path.home() / ".config" / "autostart" / "retweaks.desktop"
 
@@ -63,11 +65,24 @@ class SettingsPage(ui.Page):
         self.login = Gtk.CheckButton(label="Start ReTweaks when I sign in")
         self.login.set_active(AUTOSTART.exists())
         self.login.connect("toggled", self.toggle_login)
-        from ..core import distro
         if distro.compositor() != "hyprland":     # Hyprland doesn't run XDG autostart entries
             b.add(self.login)
         b.add(ui.button("Show the welcome tour again", lambda: __import__(
             "retweaks.pages.help", fromlist=["welcome_tour"]).welcome_tour(self.app)))
+
+        u = self.card("Updates", "New versions come from github.com/w1zr/ReTweaks-Linux/releases.")
+        self.auto_upd = Gtk.CheckButton(label="Check for updates automatically (once a day, when ReTweaks starts)")
+        self.auto_upd.set_active(s.get("update_auto_check") is not False)
+        self.auto_upd.connect("toggled", lambda b: s.set("update_auto_check", b.get_active()))
+        u.add(self.auto_upd)
+        self.upd_check_btn = ui.button("Check now", self.check_update, "rt-primary")
+        self.upd_install_btn = ui.button("Install update (admin)", self.install_update)
+        self.upd_install_btn.set_sensitive(False)
+        u.add(ui.hbox(self.upd_check_btn, self.upd_install_btn,
+                      ui.button("Open releases page", lambda: ui.open_uri(updater.RELEASES))))
+        self.upd_info = ui.label(self._last_check_text(), "rt-sub", selectable=True)
+        u.add(self.upd_info)
+        self.release = None
 
         ab = self.card("About")
         ab.add(ui.label(f"{BRAND} {VERSION} for CyberDeck OS. Linux port of RETWEAKS (GPL-3.0-only).\n"
@@ -75,6 +90,62 @@ class SettingsPage(ui.Page):
                         "rt-sub"))
         ab.add(ui.hbox(ui.button("Report a problem", lambda: ui.open_uri("https://github.com/w1zr/ReTweaks/issues")),
                        ui.button("Open settings folder", lambda: ui.open_folder(str(config_dir())))))
+
+    # ---- updates
+    def _last_check_text(self):
+        t = settings().get("update_last_check")
+        return f"You have {VERSION}. " + (f"Last check: {time.strftime('%Y-%m-%d %H:%M', time.localtime(t))}."
+                                          if t else "Not checked yet.")
+
+    def check_update(self, then=None):
+        self.upd_check_btn.set_sensitive(False)
+        self.say("Checking GitHub for a new version...")
+
+        def work():
+            try:
+                return updater.check()
+            except Exception as e:                 # network errors are shown, not hidden
+                return ("error", updater.error_text(e))
+
+        def done(r):
+            self.upd_check_btn.set_sensitive(True)
+            if r[0] == "error":
+                self.say(r[1], False)
+                self.upd_info.set_text(self._last_check_text() + " " + r[1])
+                return
+            self.release, msg = r
+            self.say(msg)
+            text = self._last_check_text() + "\n" + msg
+            if self.release:
+                notes = self.release["notes"]
+                text += "\n\n" + (notes[:1500] + ("..." if len(notes) > 1500 else "") if notes else "")
+                if distro.family() != "arch":
+                    text += "\nOn this system, download it from the releases page (automatic install is for Arch)."
+                elif not self.release["package"]:
+                    text += "\nThis release has no Arch package yet; use the releases page."
+            self.upd_info.set_text(text.strip())
+            self.upd_install_btn.set_sensitive(bool(self.release and self.release["package"]
+                                                    and distro.family() == "arch"))
+            if then:
+                then(self.release)
+        ui.bg(work, done)
+
+    def install_update(self):
+        rel = self.release
+        if not rel or not ui.confirm(self.app, f"Install ReTweaks {rel['version']}?",
+                                     f"Downloads {rel['package']} from GitHub, checks it against the release's "
+                                     "SHA256SUMS and installs it with pacman. Restart ReTweaks afterwards.",
+                                     "Install"):
+            return
+        self.upd_install_btn.set_sensitive(False)
+
+        def then(ok, msg):
+            log_activity(f"Update to {rel['version']}: {msg.splitlines()[0] if msg else ''}", ok)
+            self.upd_info.set_text(msg)
+            self.upd_install_btn.set_sensitive(not ok)
+            if ok:
+                self.app.toast(f"ReTweaks {rel['version']} installed. Restart ReTweaks to use it.")
+        self.run_root(root, "self-update", rel["version"], then=then, busy=f"Installing ReTweaks {rel['version']}...")
 
     def set_theme(self, name):
         s = settings()
