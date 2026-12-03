@@ -4,7 +4,7 @@ import shutil
 from .. import ui
 from ..util import have, run
 
-SHORTCUTS = [("CyberDeck Settings", ["cyberdeck-settings"]), ("Terminal", ["kitty"]), ("Files", ["nautilus"]),
+SHORTCUTS = [("CyberOS Settings", ["cyberdeck-settings"]), ("Terminal", ["kitty"]), ("Files", ["nautilus"]),
              ("Task Manager", ["xfce4-taskmanager"]), ("Terminal", ["xfce4-terminal"]), ("Files", ["thunar"]),
              ("Text editor", ["mousepad"]), ("Settings", ["xfce4-settings-manager"]),
              ("Display", ["xfce4-display-settings"]), ("Power", ["xfce4-power-manager-settings"]),

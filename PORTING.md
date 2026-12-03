@@ -1,7 +1,7 @@
 # ReTweaks for Linux: port of RETWEAKS
 
 ReTweaks for Linux is a port of RETWEAKS, the owner's Windows PC optimizer (`C:\pc_optimizer`, GPL-3.0-only),
-to CyberDeck OS (Ubuntu 24.04 + XFCE). The Windows version was only read, never changed.
+to CyberOS (Ubuntu 24.04 + XFCE). The Windows version was only read, never changed.
 
 - **App:** Python 3 + GTK 3, using only packages from Ubuntu's archive (`packages.list`). There is no background
   service; anything that runs "while open" stops when ReTweaks closes.
@@ -11,7 +11,7 @@ to CyberDeck OS (Ubuntu 24.04 + XFCE). The Windows version was only read, never 
   packages from `data/apps.json`. It never runs a shell.
 - **Settings:** `~/.config/retweaks/config.json`. Tweak originals: `tweak_backups.json`. Logs:
   `~/.local/share/retweaks/activity.log`.
-- **In CyberDeck OS:** built as the optional `retweaks` package by `arch/build-retweaks-pkg.sh` (CyberDeck repo); standalone: `packaging/arch/PKGBUILD`.
+- **In CyberOS:** built as the optional `retweaks` package by `arch/build-retweaks-pkg.sh` (CyberOS repo); standalone: `packaging/arch/PKGBUILD`.
 - **Copied unchanged or lightly adapted from RETWEAKS:** `core/crosshair.py`, `funtools.py`, `sensorlog.py`,
   `file_transfers.py`, `renderbench.py/.html`, `nettest.py` (ping via iputils), `game_presets.py` (Linux and Proton
   paths), the 11-game advice tables (`games_data.py`), theme colors, theme and crosshair share codes
@@ -114,7 +114,7 @@ to CyberDeck OS (Ubuntu 24.04 + XFCE). The Windows version was only read, never 
 | Stretched resolution | Not possible: Hyprland only scales evenly. Normal mode changes last until you sign out. |
 | Startup apps, Start at sign-in | Hyprland doesn't run XDG autostart entries; the page says so and points to `user.lua`. The sign-in option is hidden. |
 | Window effects and Thunar tweaks | These are xfconf settings, so they apply to the XFCE Lite session, not Hyprland. |
-| Desktop themes | Set in CyberDeck Settings; Appearance has a button that opens it. |
+| Desktop themes | Set in CyberOS Settings; Appearance has a button that opens it. |
 | Other Wayland desktops | Hotkeys must be added in the desktop's own shortcut settings; the page shows the command. |
 
 ## Not ported, and why
@@ -123,7 +123,7 @@ to CyberDeck OS (Ubuntu 24.04 + XFCE). The Windows version was only read, never 
 |---|---|
 | Windows Activation page | Windows-only, and the owner's rule says not to work on it. |
 | PC Value Checker, and Gemini as the AI engine | They need the owner's private Gemini keys and web search, which can't go in a public image. The AI assistant itself is ported with a local model instead (see below). |
-| Built-in browser (WebView2) | CyberDeck already ships Firefox, and the rule is one app per job. ReTweaks opens links in Firefox. |
+| Built-in browser (WebView2) | CyberOS already ships Firefox, and the rule is one app per job. ReTweaks opens links in Firefox. |
 | CTT library, Customize, registry-based tweaks | Their content is Windows registry, AppX and service changes. The Linux tweaks above replace them; there's nothing to translate one-for-one. |
 | RGB lighting inside ReTweaks | ReTweaks doesn't drive RGB itself. On Arch, App Starter installs OpenRGB from the official repository; Ubuntu 24.04's archive doesn't have it. |
 | Fan control and fan curves | Writable fan PWM depends on the motherboard's sensor chip and kernel module. It can't be tested in the VM, and writing to fans untested is unsafe. Fan speeds are shown read-only. |
@@ -132,6 +132,6 @@ to CyberDeck OS (Ubuntu 24.04 + XFCE). The Windows version was only read, never 
 | Lively, Windhawk, TranslucentTB | Windows-only programs. |
 | GPU preference and fullscreen optimizations per program | Windows registry features with no XFCE equivalent. |
 | Discord status | Discord isn't in Ubuntu's archive, so it can't be installed or tested here. |
-| Self-updater (GitHub .exe) | On CyberDeck, ReTweaks updates with the OS image. |
+| Self-updater (GitHub .exe) | On CyberOS, ReTweaks updates with the OS image. |
 | Languages (es, fr, de, pt-BR) | The translation files are keyed to the Windows app's 3,946 English strings. The Linux pages use different text, so reusing them would give a half-translated app. Not done in this version. |
 | Animated startup screen, tray icon, Discord "Get Now" button | Cosmetic shell parts. The window opens directly. |

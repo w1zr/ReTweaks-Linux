@@ -96,7 +96,7 @@ class Startup(ui.Page):
         if distro.compositor() == "hyprland":
             self.card().add(ui.label(
                 "Hyprland only starts the programs its own config starts, so these XDG autostart entries don't run "
-                "here (they do on XFCE and GNOME). On Hyprland, start programs from your config: on CyberDeck OS add "
+                "here (they do on XFCE and GNOME). On Hyprland, start programs from your config: on CyberOS add "
                 "them to ~/.config/hypr/user.lua.", "rt-warn"))
         self.filter = ui.entry(placeholder="Filter...", width=20)
         self.filter.connect("changed", lambda *_: self.refresh())

@@ -1,4 +1,4 @@
-"""End-to-end checks of ReTweaks' real actions, run inside a CyberDeck OS session (X + network).
+"""End-to-end checks of ReTweaks' real actions, run inside a CyberOS session (X + network).
 
     python3 /usr/share/retweaks/tests/vm_check.py [section ...]
 

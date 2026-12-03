@@ -3,7 +3,7 @@
 X11 (and X11 games under XWayland): the key is grabbed from the X server while ReTweaks runs (x11keys.py).
 Hyprland: Wayland apps can't grab keys, so ReTweaks adds a key binding to the user's Hyprland config that runs
 `retweaks --crosshair` / `retweaks --clicker ...` (handled by the running copy) and reloads Hyprland.
-  - Lua config (~/.config/hypr/user.lua, as on CyberDeck OS): hl.bind("F9", hl.dsp.exec_cmd("..."))
+  - Lua config (~/.config/hypr/user.lua, as on CyberOS): hl.bind("F9", hl.dsp.exec_cmd("..."))
   - classic config (~/.config/hypr/hyprland.conf): bind = , F9, exec, ...
 The lines sit between "ReTweaks" marker comments and are replaced or removed only there.
 Other Wayland desktops: the user adds the shortcut in their desktop settings (the message says which command).

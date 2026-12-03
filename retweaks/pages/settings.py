@@ -85,7 +85,7 @@ class SettingsPage(ui.Page):
         self.release = None
 
         ab = self.card("About")
-        ab.add(ui.label(f"{BRAND} {VERSION} for CyberDeck OS. Linux port of RETWEAKS (GPL-3.0-only).\n"
+        ab.add(ui.label(f"{BRAND} {VERSION} for CyberOS. Linux port of RETWEAKS (GPL-3.0-only).\n"
                         "Real functionality only: every control does a real system action and shows the true result.",
                         "rt-sub"))
         ab.add(ui.hbox(ui.button("Report a problem", lambda: ui.open_uri("https://github.com/w1zr/ReTweaks/issues")),

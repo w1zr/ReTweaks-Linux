@@ -1,6 +1,8 @@
 # ReTweaks for Linux: test results
 
-**Test machine:** VirtualBox VM "CyberDeck OS ReTweaks Test" (2 CPU, 4 GB, BIOS, NAT), CyberDeck OS 0.1 live
+> CyberOS was called CyberDeck OS until 2026-12-02. The VirtualBox VM names and the OCR text read in older tests keep the old name.
+
+**Test machine:** VirtualBox VM "CyberDeck OS ReTweaks Test" (2 CPU, 4 GB, BIOS, NAT), CyberOS 0.1 live
 session built from branch `retweaks-linux`. Tested 2026-11-18 by reading screenshots of the VM.
 
 **How it was tested:**
@@ -13,7 +15,7 @@ session built from branch `retweaks-linux`. Tested 2026-11-18 by reading screens
 The checks run in the live ISO. Later fixes were installed over it in the same VM, then the ISO was rebuilt with
 all of them.
 
-## CyberDeck OS 0.3 (Arch + Hyprland 0.57), 2026-11-27
+## CyberOS 0.3 (Arch + Hyprland 0.57), 2026-11-27
 
 Tested in the shared VM "CyberDeck OS" (live ISO, Hyprland on Wayland, 7.7 GB RAM). The `retweaks` package was
 built with `arch/build-retweaks-pkg.sh` in Arch's official container and installed with `pacman -U`. It pulled 13 new
@@ -30,13 +32,13 @@ packages from Arch's repositories and upgraded nothing already installed.
 
 ### Follow-up fixes, tested in a separate VM (2026-11-27)
 
-The shared VM froze in its graphics driver, so the follow-up tests ran in "CyberDeck OS ReTweaks Test" (CyberDeck OS
+The shared VM froze in its graphics driver, so the follow-up tests ran in "CyberDeck OS ReTweaks Test" (CyberOS
 0.3 live ISO, 4 CPU, 6 GB, VMSVGA with 3D on).
 
 | Area | Result |
 |---|---|
 | Every page | All pages open with no errors |
-| Backend | 43/45 at first. The wallpaper failure was fixed (it now treats CyberDeck's default picture as the current wallpaper) and the wallpaper check passed on rerun. The other failure is File Transfers, below. Passed: DNS to 8.8.8.8 and back to automatic through NetworkManager, DNS speed and ping tests, App Starter install/remove, all tweaks with undo |
+| Backend | 43/45 at first. The wallpaper failure was fixed (it now treats CyberOS's default picture as the current wallpaper) and the wallpaper check passed on rerun. The other failure is File Transfers, below. Passed: DNS to 8.8.8.8 and back to automatic through NetworkManager, DNS speed and ping tests, App Starter install/remove, all tweaks with undo |
 | Auto clicker on Wayland | Clicks come from a uinput virtual mouse made by the root helper. It fed the CPS test at 13.0 CPS. A plain Wayland window received the clicks, and Hyprland lists the device as a pointer |
 | Render benchmark | Runs in ReTweaks' own window with WebKitGTK (installed on request from Arch's repository); score 2,452 came back. WebKit's DMA-BUF renderer is turned off on virtual GPUs and NVIDIA, where it breaks the Wayland connection |
 | GUI steps | 20/21 on the first run; the clicker (a test-positioning bug, fixed) passed on rerun |
@@ -66,8 +68,8 @@ and the update on Debian/Ubuntu (it only links to the releases page there).
   log, for OpenGL and for Vulkan (`vkcube`). With OpenGL on Wayland it also crashes in its EGL hook. The same FPS test
   passed with MangoHud 0.6.9 on Ubuntu. It needs a real GPU to verify.
 - **Game Mode / CPU governor, sensors and GPU load:** the VM has none of these.
-- **CyberDeck OS 0.3 itself:** Hyprland never accepts connections on its XWayland socket, so X11 apps can't start.
-  Reported to the CyberDeck session. ReTweaks doesn't need XWayland on Hyprland: hotkeys are Hyprland bindings, and
+- **CyberOS 0.3 itself:** Hyprland never accepts connections on its XWayland socket, so X11 apps can't start.
+  Reported to the CyberOS session. ReTweaks doesn't need XWayland on Hyprland: hotkeys are Hyprland bindings, and
   the clicker uses uinput.
 
 ## Ubuntu 24.04 + XFCE (ReTweaks 1.0), 2026-11-18
@@ -116,5 +118,5 @@ and the update on Debian/Ubuntu (it only links to the releases page there).
 | Temperatures and fan speeds | The VM has no sensors; the page correctly says so. Needs a real PC |
 | GPU load | The VM's GPU driver (vmwgfx/llvmpipe) doesn't report load; shown as Unavailable. AMD (`gpu_busy_percent`) and NVIDIA (`nvidia-smi`) need real hardware |
 | Install updates, Install recommended drivers | They use the same tested helper and apt path. They weren't run, because they'd upgrade or install drivers in the test VM for a long time |
-| Bluetooth, printing, Avahi, ModemManager, man-db, apport/motd tweaks | Those services aren't installed in CyberDeck OS, so the tweaks correctly show "Not installed on this system" |
+| Bluetooth, printing, Avahi, ModemManager, man-db, apport/motd tweaks | Those services aren't installed in CyberOS, so the tweaks correctly show "Not installed on this system" |
 | Installed (not live) system | Admin prompts were tested by turning off the live grant. A full Calamares install wasn't done for this app |

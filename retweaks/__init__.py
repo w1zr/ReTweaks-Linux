@@ -1,1 +1,1 @@
-"""ReTweaks for Linux (CyberDeck OS)."""
+"""ReTweaks for Linux (CyberOS)."""

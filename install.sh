@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install ReTweaks system-wide (used by CyberDeck OS's image build; run as root).
+# Install ReTweaks system-wide (used by CyberOS's image build; run as root).
 #   sh install.sh [DESTDIR]
 set -eu
 SRC=$(cd "$(dirname "$0")" && pwd)
@@ -19,7 +19,7 @@ install -D -m 0644 "$SRC/data/retweaks.desktop" "$D/usr/share/applications/retwe
 install -D -m 0644 "$SRC/data/polkit/org.cyberdeck.retweaks.policy" \
     "$D/usr/share/polkit-1/actions/org.cyberdeck.retweaks.policy"
 install -D -m 0644 "$SRC/LICENSE" "$D/usr/share/doc/retweaks/copyright"
-# QA scripts for CyberDeck testing (tests/QA checklist): small, run only by hand.
+# QA scripts for CyberOS testing (tests/QA checklist): small, run only by hand.
 install -d "$D/usr/share/retweaks/tests"
 install -m 0644 "$SRC"/tests/*.py "$D/usr/share/retweaks/tests/"
 python3 -m compileall -q ${D:+-s "$D" -p /} "$D/usr/lib/retweaks" >/dev/null 2>&1 || true

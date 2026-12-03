@@ -356,7 +356,7 @@ def s_ocr():
     from PIL import Image, ImageDraw, ImageFont
     img = Image.new("RGB", (900, 160), "white")
     font = ImageFont.truetype(sh("fc-match", "-f", "%{file}", "sans:bold"), 64)
-    ImageDraw.Draw(img).text((20, 40), "CyberDeck 2026", fill="black", font=font)
+    ImageDraw.Draw(img).text((20, 40), "CyberOS 2026", fill="black", font=font)
     img.save("/tmp/ocr.png")
     p = go("daily")
     from retweaks.util import have
@@ -366,7 +366,7 @@ def s_ocr():
     _pick("/tmp/ocr.png")
     p.ocr()
     from retweaks import ui
-    ok = until(lambda: "CyberDeck" in ui.get_text(p.ocr_out), 60)
+    ok = until(lambda: "CyberOS" in ui.get_text(p.ocr_out), 60)
     say("image to text (Tesseract)", ok, ui.get_text(p.ocr_out).strip()[:40])
     _pick(["/tmp/ocr.png"])
     p.fmt.set_active(2)

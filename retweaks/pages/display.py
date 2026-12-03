@@ -198,7 +198,7 @@ class Display(ui.Page):
         c.add(row)
         if o.get("hypr"):
             c.add(ui.label("Hyprland: changes last until you sign out. To keep one, set it in your Hyprland config "
-                           "(CyberDeck: ~/.config/hypr/user.lua, hl.monitor). Stretched resolution needs X11: Hyprland "
+                           "(CyberOS: ~/.config/hypr/user.lua, hl.monitor). Stretched resolution needs X11: Hyprland "
                            "only scales evenly.", "rt-muted"))
         elif native:
             ch = stretch_choices(native)

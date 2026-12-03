@@ -2,7 +2,7 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>CyberDeck OS</vendor>
+  <vendor>CyberOS</vendor>
   <action id="org.cyberdeck.retweaks.helper">
     <description>Change system settings with ReTweaks</description>
     <message>ReTweaks needs your password to change system settings</message>

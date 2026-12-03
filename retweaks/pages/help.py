@@ -35,7 +35,7 @@ TIPS = [
 
 def welcome_tour(parent):
     steps = [
-        ("Welcome to ReTweaks", "A real PC optimizer for CyberDeck OS: live readings, safe tweaks with exact undo, "
+        ("Welcome to ReTweaks", "A real PC optimizer for CyberOS: live readings, safe tweaks with exact undo, "
                                 "game tools and everyday utilities."),
         ("How it works", "Every button does a real system action and shows the true result. Nothing is faked; "
                          "anything Linux can't report says Unavailable."),

@@ -5,7 +5,7 @@ clicker, cleanup, App Starter, and a local AI assistant. It's the Linux version 
 [ReTweaks for Windows](https://github.com/w1zr/ReTweaks), with its own code for Linux.
 
 > **Tested mainly on Arch Linux** (Hyprland on Wayland, and the XFCE session) as part of
-> [CyberDeck OS](https://github.com/w1zr/CyberDeck-OS). Version 1.0 was also tested on Ubuntu 24.04 + XFCE.
+> [CyberOS](https://github.com/w1zr/CyberOS). Version 1.0 was also tested on Ubuntu 24.04 + XFCE.
 > Other distributions and desktops may work but aren't tested yet. Package actions support pacman (Arch) and apt
 > (Debian/Ubuntu) only.
 

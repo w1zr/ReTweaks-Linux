@@ -26,7 +26,7 @@ def monitors_props():
 
 
 def cyberdeck():
-    """CyberDeck OS on Hyprland: wallpapers are set with cyberdeck-wallpaper (saved and shown at sign-in)."""
+    """CyberOS on Hyprland: wallpapers are set with cyberdeck-wallpaper (saved and shown at sign-in)."""
     import shutil
     from ..core import distro
     return distro.session() == "wayland" and shutil.which("cyberdeck-wallpaper") is not None
@@ -50,7 +50,7 @@ def current_wallpaper():
 
 def set_wallpaper(path, style):
     """Sets the picture on every monitor and workspace xfdesktop knows (and workspace0 of each monitor).
-    On CyberDeck's Hyprland desktop it uses cyberdeck-wallpaper (fills the screen; also used at sign-in)."""
+    On CyberOS's Hyprland desktop it uses cyberdeck-wallpaper (fills the screen; also used at sign-in)."""
     if cyberdeck():
         rc, _, err = run(["cyberdeck-wallpaper", path], timeout=60)
         log_activity(f"Wallpaper set: {path}", rc == 0)
@@ -138,12 +138,12 @@ class Appearance(ui.Page):
             self.fit.set_sensitive(not cyberdeck())
             if not cyberdeck() and distro.compositor() != "xfce":
                 self.say("This Wayland desktop sets its wallpaper itself; ReTweaks can set it on XFCE and on "
-                         "CyberDeck OS.", False)
+                         "CyberOS.", False)
             note = self.card("Desktop themes")
-            note.add(ui.label("On Hyprland the look (colours, GTK and icon themes) comes from the desktop: on CyberDeck "
-                              "OS use CyberDeck Settings > Appearance.", "rt-sub"))
+            note.add(ui.label("On Hyprland the look (colours, GTK and icon themes) comes from the desktop: on CyberOS "
+                              "use CyberOS Settings > Appearance.", "rt-sub"))
             if shutil.which("cyberdeck-settings"):
-                note.add(ui.button("Open CyberDeck Settings", lambda: ui.launch(["cyberdeck-settings"])))
+                note.add(ui.button("Open CyberOS Settings", lambda: ui.launch(["cyberdeck-settings"])))
             self.refresh()
             return
         t = self.card("Desktop themes")
